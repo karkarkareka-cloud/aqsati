@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>أقساطي</title>
+<meta name="theme-color" content="#0e7c66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أقساطي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== تسجيل الدخول ===== -->
+<div id="login" class="screen login-screen">
+  <div class="login-card">
+    <div class="logo">أقساطي</div>
+    <p class="login-sub">دفتر التقسيط بتاعك، في جيبك</p>
+    <form id="login-form">
+      <label>الإيميل
+        <input id="login-email" type="email" inputmode="email" autocomplete="username" value="karkar.kareka@gmail.com" dir="ltr">
+      </label>
+      <label>كلمة السر
+        <input id="login-pass" type="password" autocomplete="current-password" dir="ltr">
+      </label>
+      <button class="btn primary" type="submit">دخول</button>
+      <div id="login-err" class="err"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="app" class="screen hidden">
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">الرئيسية</div>
+    <button class="icon-btn" id="btn-settings" aria-label="الإعدادات">⚙️</button>
+  </header>
+
+  <main id="main">
+
+    <!-- الرئيسية -->
+    <section id="scr-home" class="scr">
+      <div class="hero">
+        <div class="hero-label">النهاردة</div>
+        <div class="hero-date" id="hero-date"></div>
+        <div class="hero-row">
+          <div class="hero-box">
+            <div class="hero-num" id="stat-today-count">0</div>
+            <div class="hero-cap">قسط مستحق</div>
+          </div>
+          <div class="hero-box">
+            <div class="hero-num" id="stat-today-amount">0</div>
+            <div class="hero-cap">جنيه النهاردة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat red">
+          <div class="stat-num" id="stat-late">0</div>
+          <div class="stat-cap">متأخر</div>
+        </div>
+        <div class="stat green">
+          <div class="stat-num" id="stat-collected">0</div>
+          <div class="stat-cap">اتحصّل</div>
+        </div>
+        <div class="stat blue">
+          <div class="stat-num" id="stat-remaining">0</div>
+          <div class="stat-cap">الباقي</div>
+        </div>
+      </div>
+
+      <div class="section-head" id="head-due">مستحق النهاردة</div>
+      <div id="list-today" class="list"></div>
+
+      <div class="section-head" id="head-late">متأخرين</div>
+      <div id="list-late" class="list"></div>
+
+      <div class="section-head">قريب</div>
+      <div id="list-soon" class="list"></div>
+    </section>
+
+    <!-- العملاء -->
+    <section id="scr-customers" class="scr hidden">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="ابحث بالاسم أو الموبايل" autocomplete="off">
+      </div>
+      <div id="list-customers" class="list"></div>
+    </section>
+
+    <!-- عميل -->
+    <section id="scr-customer" class="scr hidden"></section>
+
+    <!-- بيعة جديدة -->
+    <section id="scr-sale" class="scr hidden"></section>
+
+    <!-- الإعدادات -->
+    <section id="scr-settings" class="scr hidden"></section>
+  </main>
+
+  <button class="fab" id="btn-new">+ بيعة جديدة</button>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="home"><span>🏠</span>الرئيسية</button>
+    <button class="tab" data-tab="customers"><span>👥</span>العملاء</button>
+    <button class="tab" data-tab="settings"><span>⚙️</span>الإعدادات</button>
+  </nav>
+</div>
+
+<!-- عارض الصور -->
+<div id="viewer" class="overlay hidden">
+  <div class="viewer-bar">
+    <button id="viewer-zoom">تكبير</button>
+    <button id="viewer-close">إغلاق</button>
+  </div>
+  <div class="viewer-body"><img id="viewer-img" alt=""></div>
+</div>
+
+<div id="sheet" class="sheet hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
