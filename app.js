@@ -124,7 +124,7 @@
       if (el) el.classList.toggle('hidden', v !== view);
     });
     $('#topbar-title').textContent = TITLES[view] || '';
-    $('#btn-new').classList.toggle('hidden', view === 'sale');
+    $('#btn-new').classList.toggle('hidden', view === 'sale' || view === 'settings');
     document.querySelectorAll('.tab').forEach(function (t) {
       t.classList.toggle('active', t.dataset.tab === (view === 'customer' ? 'customers' : view));
     });
