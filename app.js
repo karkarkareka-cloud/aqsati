@@ -185,10 +185,10 @@
 
     $('#list-today').innerHTML = todayList.length
       ? todayList.map(function (i) { return instItem(i); }).join('')
-      : '<div class="empty">مفيش أقساط مستحقة النهاردة 👌</div>';
+      : '<div class="empty">مفيش أقساط مستحقة النهاردة</div>';
     $('#list-late').innerHTML = lateList.length
       ? lateList.map(function (i) { return instItem(i); }).join('')
-      : '<div class="empty">مفيش حد متأخر 👏</div>';
+      : '<div class="empty">مفيش حد متأخر</div>';
     $('#list-soon').innerHTML = soon.length
       ? soon.map(function (i) { return instItem(i, { actions: false }); }).join('')
       : '<div class="empty">مفيش أقساط جاية قريب</div>';
@@ -218,7 +218,7 @@
     $('#list-customers').innerHTML = list.map(function (c) {
       var st = customerStats(c.id);
       var sub = st.count
-        ? (st.pendingCount ? 'الباقي ' + money(st.remaining) : 'خلص كل الأقساط ✅') +
+        ? (st.pendingCount ? 'الباقي ' + money(st.remaining) : 'خلص كل الأقساط') +
           (st.lateCount ? ' · <span class="chip late">متأخر ' + st.lateCount + '</span>' : '') +
           (st.next ? ' · الجاي ' + fmtShort(st.next.due_date) : '')
         : 'مفيش بيعات';
