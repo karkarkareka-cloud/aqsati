@@ -171,3 +171,11 @@ main{padding:14px 14px 96px}
 .badge-line{font-size:12px;color:var(--muted);margin-top:4px}
 
 .doc-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+
+/* إجمالي البيعة */
+.total-box{background:linear-gradient(150deg,#0e7c66,#0a5c4d);border-radius:16px;padding:14px;margin:12px 0 14px;color:#fff}
+.total-cap{font-size:12px;opacity:.85}
+.total-num{font-size:28px;font-weight:800;margin-top:2px}
+.total-sub{font-size:12px;opacity:.92;margin-top:4px}
+.big-field{font-size:14px;font-weight:800;color:var(--ink)}
+.big-field input{font-size:20px;font-weight:800;padding:15px 14px;border-color:var(--brand);background:#fff}

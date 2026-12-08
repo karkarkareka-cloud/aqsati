@@ -171,7 +171,6 @@
     var pending = S.installments.filter(function (i) { return i.status === 'pending'; });
     var todayList = pending.filter(function (i) { return i.due_date === today; });
     var lateList = pending.filter(function (i) { return i.due_date < today; });
-    var soon = pending.filter(function (i) { return i.due_date > today; }).slice(0, 5);
     var collected = S.installments.filter(function (i) { return i.status === 'paid'; })
       .reduce(function (a, i) { return a + Number(i.paid_amount != null ? i.paid_amount : i.amount); }, 0);
     var remaining = pending.reduce(function (a, i) { return a + Number(i.amount); }, 0);
@@ -189,9 +188,6 @@
     $('#list-late').innerHTML = lateList.length
       ? lateList.map(function (i) { return instItem(i); }).join('')
       : '<div class="empty">مفيش حد متأخر</div>';
-    $('#list-soon').innerHTML = soon.length
-      ? soon.map(function (i) { return instItem(i, { actions: false }); }).join('')
-      : '<div class="empty">مفيش أقساط جاية قريب</div>';
   }
 
   /* ---------- العملاء ---------- */
@@ -268,6 +264,8 @@
         '<div class="card-title"><span>' + esc(s.product) + '</span>' +
         '<button class="btn sm danger" data-act="del-sale" data-id="' + s.id + '">حذف</button></div>' +
         '<div class="kv"><span class="k">السعر الكلي</span><span class="v">' + money(s.total) + '</span></div>' +
+        (s.cost != null ? '<div class="kv"><span class="k">تكلفتك</span><span class="v">' + money(s.cost) + '</span></div>' : '') +
+        (s.cost != null ? '<div class="kv"><span class="k">مكسبك</span><span class="v" style="color:var(--green)">' + money(Number(s.total) - Number(s.cost)) + '</span></div>' : '') +
         '<div class="kv"><span class="k">المقدم</span><span class="v">' + money(s.down_payment) + '</span></div>' +
         '<div class="kv"><span class="k">اتدفع من الأقساط</span><span class="v">' +
         money(paid.reduce(function (a, i) { return a + Number(i.paid_amount != null ? i.paid_amount : i.amount); }, 0)) + '</span></div>' +
@@ -282,6 +280,7 @@
               : '<button class="btn sm" data-act="unpay" data-id="' + i.id + '">تراجع</button>') +
             '</div></div>';
         }).join('') + '</div>' +
+        (s.cost != null ? '<div class="hint">التكلفة والمكسب بيظهروا لك بس — مش بيتبعتوا للعميل في أي رسالة.</div>' : '') +
         (s.notes ? '<div class="hint">' + esc(s.notes) + '</div>' : '') +
         '</div>';
     }).join('') : '<div class="empty">مفيش بيعات للعميل ده</div>';
@@ -333,11 +332,20 @@
   }
 
   /* ---------- فورم بيعة جديدة ---------- */
+  function nextMonthFirst() { return addMonths(cairoToday(), 1); }
+  function saleTotal() {
+    var manual = ($('#sale-total').value || '').trim();
+    var cost = Number($('#sale-cost').value) || 0;
+    var pct = Number($('#sale-pct').value) || 0;
+    if (manual !== '') return Number(manual) || 0;
+    if (cost > 0 && pct > 0) return Math.round(cost * (1 + pct / 100) * 100) / 100;
+    if (cost > 0) return cost;
+    return 0;
+  }
   function renderSale(preCustomerId) {
     var options = S.customers.map(function (c) {
       return '<option value="' + c.id + '"' + (preCustomerId === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.phone ? ' — ' + esc(c.phone) : '') + '</option>';
     }).join('');
-    var today = cairoToday();
     $('#scr-sale').innerHTML =
       '<div class="card">' +
       '<label>العميل' +
@@ -348,16 +356,25 @@
       '<label>العنوان (اختياري)<input id="sale-address" placeholder="العنوان"></label>' +
       '</div>' +
       '</div>' +
+
       '<div class="card">' +
       '<label>المنتج<input id="sale-product" placeholder="مثال: بوتاجاز 5 شعله"></label>' +
       '<div class="row2">' +
-      '<label>السعر الكلي<input id="sale-total" inputmode="decimal" placeholder="0"></label>' +
-      '<label>المقدم<input id="sale-down" inputmode="decimal" placeholder="0" value="0"></label>' +
+      '<label>سعر المنتج (تكلفتك)<input id="sale-cost" inputmode="decimal" placeholder="0"></label>' +
+      '<label>نسبة مكسبك %<input id="sale-pct" inputmode="decimal" placeholder="مثال: 25"></label>' +
       '</div>' +
+      '<div class="total-box">' +
+      '<div class="total-cap">الإجمالي اللي هيتباع بيه</div>' +
+      '<div class="total-num" id="sale-total-view">0 ج</div>' +
+      '<div class="total-sub" id="sale-profit-view">اكتب التكلفة والنسبة وبيتحسب لوحده</div>' +
+      '</div>' +
+      '<label>تعديل الإجمالي بنفسك (اختياري)<input id="sale-total" inputmode="decimal" placeholder="سيبها فاضية وبيتحسب لوحده"></label>' +
+      '<label class="big-field">المقدمة اللي دفعها كاش<input id="sale-down" inputmode="decimal" placeholder="0" value="0"></label>' +
       '<div class="row2">' +
       '<label>عدد الأقساط<input id="sale-count" inputmode="numeric" value="6"></label>' +
-      '<label>تاريخ أول قسط<input id="sale-first" type="date" value="' + today + '"></label>' +
+      '<label>تاريخ أول قسط<input id="sale-first" type="date" value="' + nextMonthFirst() + '"></label>' +
       '</div>' +
+      '<div class="hint">أول قسط افتراضيًا الشهر اللي جاي، وبعد كده كل شهر في نفس اليوم.</div>' +
       '<label>ملاحظات (اختياري)<textarea id="sale-notes" placeholder="أي تفاصيل"></textarea></label>' +
       '<div class="card-title" style="margin:14px 0 4px">معاينة الأقساط</div>' +
       '<div id="sale-preview" class="preview"></div>' +
@@ -365,11 +382,16 @@
       '</div>';
 
     var custSel = $('#sale-cust');
-    function toggleNew() {
-      $('#new-cust-fields').style.display = custSel.value ? 'none' : 'block';
-    }
+    function toggleNew() { $('#new-cust-fields').style.display = custSel.value ? 'none' : 'block'; }
     custSel.addEventListener('change', toggleNew);
     toggleNew();
+
+    ['sale-cost', 'sale-pct'].forEach(function (id) {
+      $('#' + id).addEventListener('input', function () {
+        $('#sale-total').value = '';
+        updatePreview();
+      });
+    });
     ['sale-total', 'sale-down', 'sale-count', 'sale-first'].forEach(function (id) {
       $('#' + id).addEventListener('input', updatePreview);
     });
@@ -377,20 +399,34 @@
     $('#sale-save').addEventListener('click', saveSale);
   }
   function updatePreview() {
-    var total = Number($('#sale-total').value) || 0;
+    var total = saleTotal();
+    var cost = Number($('#sale-cost').value) || 0;
     var down = Number($('#sale-down').value) || 0;
     var count = parseInt($('#sale-count').value, 10) || 0;
-    var first = $('#sale-first').value || cairoToday();
+    var first = $('#sale-first').value || nextMonthFirst();
+
+    $('#sale-total-view').textContent = money(total);
+    if (cost > 0 && total > 0) {
+      $('#sale-profit-view').textContent = 'التكلفة ' + money(cost) + ' + مكسبك ' + money(total - cost);
+    } else {
+      $('#sale-profit-view').textContent = 'اكتب التكلفة والنسبة وبيتحسب لوحده';
+    }
+
     var box = $('#sale-preview');
-    if (!total || count < 1) { box.innerHTML = '<div class="preview-row">اكتب السعر وعدد الأقساط</div>'; return; }
-    if (down > total) { box.innerHTML = '<div class="preview-row" style="color:var(--red)">المقدم أكبر من السعر</div>'; return; }
+    if (!total || count < 1) { box.innerHTML = '<div class="preview-row">اكتب سعر المنتج وعدد الأقساط</div>'; return; }
+    if (down > total) { box.innerHTML = '<div class="preview-row" style="color:var(--red)">المقدمة أكبر من الإجمالي</div>'; return; }
     var rows = buildSchedule(total, down, count, first);
-    box.innerHTML = rows.slice(0, 12).map(function (r) {
-      return '<div class="preview-row"><span>' + fmtDate(r.due_date) + '</span><b>' + money(r.amount) + '</b></div>';
-    }).join('') +
+    box.innerHTML =
+      (cost > 0 ? '<div class="preview-row"><span>تكلفتك</span><b>' + money(cost) + '</b></div>' +
+        '<div class="preview-row"><span>مكسبك</span><b style="color:var(--green)">' + money(total - cost) + '</b></div>' : '') +
+      '<div class="preview-row"><span>الإجمالي</span><b>' + money(total) + '</b></div>' +
+      '<div class="preview-row"><span>المقدمة</span><b>' + money(down) + '</b></div>' +
+      rows.slice(0, 12).map(function (r) {
+        return '<div class="preview-row"><span>' + fmtDate(r.due_date) + '</span><b>' + money(r.amount) + '</b></div>';
+      }).join('') +
       (rows.length > 12 ? '<div class="preview-row">و' + (rows.length - 12) + ' قسط كمان…</div>' : '') +
       '<div class="preview-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">' +
-      '<span>إجمالي المتبقي</span><b>' + money(total - down) + '</b></div>';
+      '<span>إجمالي المتبقي على العميل</span><b>' + money(total - down) + '</b></div>';
   }
   async function saveSale() {
     if (S.busy) return;
@@ -399,7 +435,9 @@
     var phone = $('#sale-phone').value.trim();
     var address = $('#sale-address').value.trim();
     var product = $('#sale-product').value.trim();
-    var total = Number($('#sale-total').value);
+    var total = saleTotal();
+    var cost = Number($('#sale-cost').value) || null;
+    var pct = Number($('#sale-pct').value) || null;
     var down = Number($('#sale-down').value) || 0;
     var count = parseInt($('#sale-count').value, 10);
     var first = $('#sale-first').value;
@@ -407,9 +445,9 @@
 
     if (!custId && !name) return toast('اكتب اسم العميل');
     if (!product) return toast('اكتب اسم المنتج');
-    if (!total || total <= 0) return toast('اكتب السعر الكلي');
+    if (!total || total <= 0) return toast('اكتب سعر المنتج أو الإجمالي');
     if (!count || count < 1) return toast('عدد الأقساط غلط');
-    if (down > total) return toast('المقدم أكبر من السعر');
+    if (down > total) return toast('المقدمة أكبر من الإجمالي');
     if (!first) return toast('اختار تاريخ أول قسط');
 
     var rows = buildSchedule(total, down, count, first);
@@ -419,7 +457,7 @@
       p_name: name || null, p_phone: phone || null, p_address: address || null,
       p_product: product, p_total: total, p_down: down, p_count: count,
       p_first: first, p_notes: notes || null, p_installments: rows,
-      p_customer_id: custId
+      p_customer_id: custId, p_cost: cost, p_margin_pct: pct
     });
     S.busy = false;
     $('#sale-save').textContent = 'احفظ البيعة';
