@@ -1,5 +1,5 @@
 /* «أقساطي» — service worker بسيط: يشغّل التطبيق من الكاش لو النت ضعيف */
-var CACHE = 'aqsati-v1';
+var CACHE = 'aqsati-v2';
 var ASSETS = ['./', './index.html', './app.js', './style.css', './config.js', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -18,8 +18,9 @@ self.addEventListener('fetch', function (e) {
   var url = e.request.url;
   if (e.request.method !== 'GET') return;
   if (url.indexOf('supabase.co') >= 0 || url.indexOf('api.telegram.org') >= 0) return;
+  var sameOrigin = url.indexOf(location.origin) === 0;
   e.respondWith(
-    fetch(e.request).then(function (r) {
+    fetch(e.request, sameOrigin ? { cache: 'no-store' } : undefined).then(function (r) {
       var copy = r.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
       return r;
