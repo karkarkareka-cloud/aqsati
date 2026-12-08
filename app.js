@@ -827,5 +827,7 @@
     await startApp();
   });
 
+  window.addEventListener('hashchange', handleDeepLink);
+
   boot();
 })();
